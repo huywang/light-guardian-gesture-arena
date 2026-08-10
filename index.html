@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#030611" />
+    <title>光之守卫：手势决战</title>
+    <script>
+      if (window.location.protocol === 'file:') {
+        window.location.replace('http://127.0.0.1:5173/');
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game" aria-label="3D 游戏画面"></canvas>
+      <div id="silhouetteStage" class="silhouette-stage" aria-hidden="true">
+        <span class="silhouette-ring ring-a"></span>
+        <span class="silhouette-ring ring-b"></span>
+        <canvas id="heroSilhouette"></canvas>
+        <span class="silhouette-core"></span>
+        <span id="silhouetteBlast" class="silhouette-blast"></span>
+        <small>LIVE GIANT / YOU</small>
+      </div>
+      <div class="vignette"></div>
+
+      <header class="hud topbar">
+        <div class="brand"><span class="brand-dot"></span> LIGHT GUARDIAN <small>GESTURE ARENA</small></div>
+        <div class="top-actions">
+          <button id="soundButton" class="camera-button sound-button"><span>♪</span> 音乐开启</button>
+          <button id="cameraButton" class="camera-button"><span>◉</span> 启用体感</button>
+        </div>
+      </header>
+
+      <nav id="stageProgress" class="hud stage-progress" aria-label="关卡进度">
+        <span class="survival-record"><small>已突破</small><b id="clearedCount">0</b></span>
+        <span class="wave-core"><small>INFINITE DEFENSE</small><strong>第 <i id="waveNumber">1</i> 关</strong></span>
+        <span id="bossCountdown" class="boss-countdown">距 BOSS 4 关</span>
+      </nav>
+
+      <section class="hud fighter fighter-player">
+        <img class="fighter-portrait" src="./assets/hero-portrait.webp" alt="光之守卫头像" />
+        <div class="fighter-title"><span>光之守卫</span><b id="playerHpText">100</b></div>
+        <div class="bar"><i id="playerHp"></i></div>
+        <div class="energy-label">光能 <span id="energyText">100%</span></div>
+        <div class="energy"><i id="energy"></i></div>
+        <div class="gesture-guide" aria-label="体感招式说明">
+          <div class="gesture-guide-title"><b>体感招式</b><small>做出动作即可触发</small></div>
+          <div id="guideRush" class="gesture-guide-row gesture-guide-rush">
+            <span class="gesture-guide-icon">🥊</span>
+            <span class="gesture-guide-copy">
+              <b>双臂连续挥动</b><small id="motionPowerText">高速连打 · 力度 0%</small>
+              <span class="motion-meter"><i id="motionPower"></i></span>
+            </span>
+            <span class="motion-badge">体感</span>
+          </div>
+          <div id="guideBlast" class="gesture-guide-row gesture-guide-blast">
+            <span class="gesture-guide-icon">💥</span>
+            <span class="gesture-guide-copy"><b>向镜头连续出拳</b><small id="forwardPowerText">光弹连射 · 推进力 0%</small></span>
+            <span class="motion-badge">前冲</span>
+          </div>
+          <div id="guideTornado" class="gesture-guide-row gesture-guide-tornado">
+            <span class="gesture-guide-icon">🌀</span>
+            <span class="gesture-guide-copy"><b>双臂连续画圈</b><small id="tornadoPowerText">龙卷束缚 · 卷晕后挥拳</small></span>
+            <kbd>I</kbd>
+          </div>
+          <div id="guideBlock" class="gesture-guide-row">
+            <span class="gesture-guide-icon">✋</span>
+            <span class="gesture-guide-copy"><b>张开手掌</b><small>光盾格挡</small></span>
+            <kbd>K</kbd>
+          </div>
+          <div id="guidePunch" class="gesture-guide-row">
+            <span class="gesture-guide-icon">✊</span>
+            <span class="gesture-guide-copy"><b>握拳</b><small>单次重拳</small></span>
+            <kbd>J</kbd>
+          </div>
+          <div id="guideBeam" class="gesture-guide-row">
+            <span class="gesture-guide-icon">✌️</span>
+            <span class="gesture-guide-copy"><b>V 字手势</b><small>星棱光线</small></span>
+            <kbd>L</kbd>
+          </div>
+        </div>
+      </section>
+
+      <section class="hud fighter fighter-enemy">
+        <img class="fighter-portrait" src="./assets/monster-portrait.webp" alt="熔岩兽格洛姆头像" />
+        <div class="fighter-title"><b id="enemyHpText">100</b><span id="enemyName">熔岩兽 格洛姆</span></div>
+        <div class="bar"><i id="enemyHp"></i></div>
+        <div id="enemyTrait" class="enemy-trait">普通形态</div>
+      </section>
+
+      <div class="hud crosshair"><i></i></div>
+      <div id="combo" class="hud combo"></div>
+      <div id="toast" class="hud toast">准备战斗</div>
+      <div id="levelBanner" class="hud level-banner" aria-live="polite">
+        <small id="levelCode">STAGE 01</small><b id="levelTitle">城市外围</b><span id="levelObjective">击退入侵的熔岩兽</span>
+      </div>
+      <div id="hitFlash" class="hit-flash" aria-hidden="true"></div>
+      <div id="hitMarker" class="hud hit-marker" aria-hidden="true"><span></span><i></i></div>
+
+      <aside class="hud gesture-panel">
+        <div class="panel-head"><span id="cameraLight"></span><b id="cameraState">键盘模式</b></div>
+        <div class="video-wrap">
+          <video id="webcam" autoplay muted playsinline></video>
+          <canvas id="handOverlay"></canvas>
+          <div id="cameraPlaceholder"><span>✋</span><small>点击右上角启用摄像头</small></div>
+        </div>
+        <div id="gestureName" class="gesture-name">等待手势</div>
+      </aside>
+
+      <footer class="hud controls">
+        <span><kbd>A</kbd><kbd>D</kbd> 移动</span>
+        <span><kbd>J</kbd> 拳击</span>
+        <span><kbd>K</kbd> 格挡</span>
+        <span><kbd>L</kbd> 光线</span>
+        <span><kbd>I</kbd> 龙卷风</span>
+      </footer>
+
+      <div id="startScreen" class="screen show">
+        <div class="hero-mark">光</div>
+        <p class="eyebrow">EARTH DEFENSE SIGNAL / ∞</p>
+        <h1>光之守卫<br><em>无限防线</em></h1>
+        <p class="intro">每关敌人都会更快、更强，并获得新的异变能力。每五关迎战灾厄 Boss，选择强化，不断战斗直到光芒熄灭。</p>
+        <div class="start-actions">
+          <button id="startCamera">开启体感并出击</button>
+          <button id="startKeyboard" class="secondary">使用键盘</button>
+        </div>
+        <p class="privacy">摄像头画面仅在本机浏览器中处理，不会上传。</p>
+      </div>
+
+      <div id="resultScreen" class="screen result">
+        <p id="resultEyebrow" class="eyebrow">STAGE COMPLETE</p>
+        <h2 id="resultTitle">城市已守护</h2>
+        <p id="resultStats"></p>
+        <div id="nextPreview" class="next-preview"></div>
+        <div id="upgradeChoices" class="upgrade-choices"></div>
+        <button id="restartButton">重新开始无限挑战</button>
+      </div>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
