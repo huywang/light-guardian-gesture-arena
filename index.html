@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#030611" />
-    <title>光之守卫：手势决战</title>
+    <title>光铸：城市连锁战</title>
     <script>
       if (window.location.protocol === 'file:') {
         window.location.replace('http://127.0.0.1:5173/');
@@ -13,22 +13,22 @@
   </head>
   <body>
     <div id="app">
-      <canvas id="game" aria-label="3D 游戏画面"></canvas>
+      <canvas id="game" tabindex="0" aria-label="3D 游戏画面"></canvas>
       <div id="silhouetteStage" class="silhouette-stage" aria-hidden="true">
         <span class="silhouette-ring ring-a"></span>
         <span class="silhouette-ring ring-b"></span>
         <canvas id="heroSilhouette"></canvas>
         <span class="silhouette-core"></span>
         <span id="silhouetteBlast" class="silhouette-blast"></span>
-        <small>LIVE GIANT / YOU</small>
+        <small>光铸共鸣体 / 实时映射</small>
       </div>
       <div class="vignette"></div>
 
       <header class="hud topbar">
-        <div class="brand"><span class="brand-dot"></span> LIGHT GUARDIAN <small>GESTURE ARENA</small></div>
+        <div class="brand"><span class="brand-dot"></span> 光铸 <small>CITY BREAKER / 体感共鸣</small></div>
         <div class="top-actions">
-          <button id="soundButton" class="camera-button sound-button"><span>♪</span> 音乐开启</button>
-          <button id="cameraButton" class="camera-button"><span>◉</span> 启用体感</button>
+          <button id="soundButton" class="camera-button sound-button">音乐开启</button>
+          <button id="cameraButton" class="camera-button">启用体感</button>
         </div>
       </header>
 
@@ -38,44 +38,56 @@
         <span id="bossCountdown" class="boss-countdown">距 BOSS 4 关</span>
       </nav>
 
+      <section class="hud mission-brief" aria-live="polite">
+        <small>本关战术</small>
+        <b id="missionText">击飞怪兽，撞向城市设施制造连锁破坏</b>
+        <span><i id="districtIntegrity">100</i>% 城区完整度</span>
+      </section>
+
       <section class="hud fighter fighter-player">
-        <img class="fighter-portrait" src="./assets/hero-portrait.webp" alt="光之守卫头像" />
-        <div class="fighter-title"><span>光之守卫</span><b id="playerHpText">100</b></div>
+        <span class="fighter-portrait fighter-portrait--hero" role="img" aria-label="辉光守卫曜星设计形象"></span>
+        <div class="fighter-title"><span>辉光守卫 曜星</span><b id="playerHpText">100</b></div>
         <div class="bar"><i id="playerHp"></i></div>
         <div class="energy-label">光能 <span id="energyText">100%</span></div>
         <div class="energy"><i id="energy"></i></div>
         <div class="gesture-guide" aria-label="体感招式说明">
-          <div class="gesture-guide-title"><b>体感招式</b><small>做出动作即可触发</small></div>
+          <div class="gesture-guide-title"><b>动作捕捉</b><small>速度决定拳击与光弹威力</small></div>
           <div id="guideRush" class="gesture-guide-row gesture-guide-rush">
-            <span class="gesture-guide-icon">🥊</span>
             <span class="gesture-guide-copy">
               <b>双臂连续挥动</b><small id="motionPowerText">高速连打 · 力度 0%</small>
               <span class="motion-meter"><i id="motionPower"></i></span>
             </span>
-            <span class="motion-badge">体感</span>
+            <span class="motion-badge">挥拳</span>
           </div>
           <div id="guideBlast" class="gesture-guide-row gesture-guide-blast">
-            <span class="gesture-guide-icon">💥</span>
             <span class="gesture-guide-copy"><b>向镜头连续出拳</b><small id="forwardPowerText">光弹连射 · 推进力 0%</small></span>
-            <span class="motion-badge">前冲</span>
+            <span class="motion-badge">光弹</span>
           </div>
           <div id="guideTornado" class="gesture-guide-row gesture-guide-tornado">
-            <span class="gesture-guide-icon">🌀</span>
             <span class="gesture-guide-copy"><b>双臂连续画圈</b><small id="tornadoPowerText">龙卷束缚 · 卷晕后挥拳</small></span>
             <kbd>I</kbd>
           </div>
+          <div id="guideSpiral" class="gesture-guide-row gesture-guide-spiral">
+            <span class="gesture-guide-copy"><b>双臂同向旋斩</b><small id="spiralPowerText">螺旋斩 · 高伤破防</small></span>
+            <kbd>Q</kbd>
+          </div>
+          <div id="guideDart" class="gesture-guide-row gesture-guide-dart">
+            <span class="gesture-guide-copy"><b>单臂快速横挥</b><small id="dartPowerText">飞镖斩 · 优先拦截石块</small></span>
+            <kbd>E</kbd>
+          </div>
+          <div id="guidePoop" class="gesture-guide-row gesture-guide-poop">
+            <span class="gesture-guide-copy"><b>双手快速向下压</b><small>拉粑粑 Lv.2 · 超长臭晕后接拳</small></span>
+            <kbd>P</kbd>
+          </div>
           <div id="guideBlock" class="gesture-guide-row">
-            <span class="gesture-guide-icon">✋</span>
             <span class="gesture-guide-copy"><b>张开手掌</b><small>光盾格挡</small></span>
             <kbd>K</kbd>
           </div>
           <div id="guidePunch" class="gesture-guide-row">
-            <span class="gesture-guide-icon">✊</span>
             <span class="gesture-guide-copy"><b>握拳</b><small>单次重拳</small></span>
             <kbd>J</kbd>
           </div>
           <div id="guideBeam" class="gesture-guide-row">
-            <span class="gesture-guide-icon">✌️</span>
             <span class="gesture-guide-copy"><b>V 字手势</b><small>星棱光线</small></span>
             <kbd>L</kbd>
           </div>
@@ -83,14 +95,20 @@
       </section>
 
       <section class="hud fighter fighter-enemy">
-        <img class="fighter-portrait" src="./assets/monster-portrait.webp" alt="熔岩兽格洛姆头像" />
-        <div class="fighter-title"><b id="enemyHpText">100</b><span id="enemyName">熔岩兽 格洛姆</span></div>
+        <span class="fighter-portrait fighter-portrait--monster" role="img" aria-label="岩角兽砾咚设计形象"></span>
+        <div class="fighter-title"><b id="enemyHpText">100</b><span id="enemyName">岩角兽 砾咚</span></div>
         <div class="bar"><i id="enemyHp"></i></div>
         <div id="enemyTrait" class="enemy-trait">普通形态</div>
       </section>
 
       <div class="hud crosshair"><i></i></div>
       <div id="combo" class="hud combo"></div>
+      <aside id="chainPanel" class="hud chain-panel" aria-live="polite">
+        <small>城市连锁</small>
+        <strong><span id="chainCount">0</span> HIT</strong>
+        <b>倍率 ×<span id="chainMultiplier">1.0</span></b>
+        <ol id="chainEvents"></ol>
+      </aside>
       <div id="toast" class="hud toast">准备战斗</div>
       <div id="levelBanner" class="hud level-banner" aria-live="polite">
         <small id="levelCode">STAGE 01</small><b id="levelTitle">城市外围</b><span id="levelObjective">击退入侵的熔岩兽</span>
@@ -103,7 +121,7 @@
         <div class="video-wrap">
           <video id="webcam" autoplay muted playsinline></video>
           <canvas id="handOverlay"></canvas>
-          <div id="cameraPlaceholder"><span>✋</span><small>点击右上角启用摄像头</small></div>
+          <div id="cameraPlaceholder"><small>点击右上角启用摄像头</small></div>
         </div>
         <div id="gestureName" class="gesture-name">等待手势</div>
       </aside>
@@ -114,13 +132,16 @@
         <span><kbd>K</kbd> 格挡</span>
         <span><kbd>L</kbd> 光线</span>
         <span><kbd>I</kbd> 龙卷风</span>
+        <span><kbd>Q</kbd> 螺旋斩</span>
+        <span><kbd>E</kbd> 飞镖斩</span>
+        <span><kbd>P</kbd> 拉粑粑</span>
       </footer>
 
       <div id="startScreen" class="screen show">
         <div class="hero-mark">光</div>
         <p class="eyebrow">EARTH DEFENSE SIGNAL / ∞</p>
-        <h1>光之守卫<br><em>无限防线</em></h1>
-        <p class="intro">每关敌人都会更快、更强，并获得新的异变能力。每五关迎战灾厄 Boss，选择强化，不断战斗直到光芒熄灭。</p>
+        <h1>光铸<br><em>城市连锁战</em></h1>
+        <p class="intro">你的身体就是巨人的驾驶舱。挥拳把怪兽打进水塔、高架与楼群，用城市连锁反应完成终结；每三关迎战一次灾厄异变。</p>
         <div class="start-actions">
           <button id="startCamera">开启体感并出击</button>
           <button id="startKeyboard" class="secondary">使用键盘</button>
@@ -134,7 +155,7 @@
         <p id="resultStats"></p>
         <div id="nextPreview" class="next-preview"></div>
         <div id="upgradeChoices" class="upgrade-choices"></div>
-        <button id="restartButton">重新开始无限挑战</button>
+        <button id="restartButton">从当前关重新挑战</button>
       </div>
     </div>
     <script type="module" src="./src/main.js"></script>
