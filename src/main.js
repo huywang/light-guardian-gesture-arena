@@ -146,8 +146,8 @@ function updateCharacterSprite(role,actionName,moveBlend,progress,dt,now){
   sprite.position.set(x,y,1.35);sprite.scale.set(sx,sy,1);sprite.material.rotation=rotation;sprite.material.opacity=opacity;
   if(trail){trail.visible=trailOpacity>.01;trail.position.set(x+trailX,y+trailY,1.24);trail.scale.set(sx*1.015,sy*1.015,1);trail.material.rotation=rotation;trail.material.opacity=trailOpacity;}
 }
-attachCharacterSprite(guardian,'player','/assets/characters/hero-yaoxing-actions-v2.png',12.8);
-attachCharacterSprite(monster,'enemy','/assets/characters/kaiju-lidong-actions-v2.png',14.2,true);
+attachCharacterSprite(guardian,'player','./assets/characters/hero-yaoxing-actions-v2.png',12.8);
+attachCharacterSprite(monster,'enemy','./assets/characters/kaiju-lidong-actions-v2.png',14.2,true);
 
 const CHARACTER_ACTION_DURATION={
   PunchRight:.5,PunchLeft:.5,HeavyPunch:.78,Block:.62,Beam:.96,DartSlash:.52,SpinSlash:.94,Tornado:.86,StinkSlam:1.05,Hurt:.48,Victory:1.4,Defeat:1.3,
@@ -196,7 +196,7 @@ function updateCharacterPose(role,dt,now,moveBlend=0){
 const skyMaterial=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{topColor:{value:new THREE.Color(0x071524)},horizonColor:{value:new THREE.Color(0x46758a)},sunColor:{value:new THREE.Color(0xffc878)}},vertexShader:`varying vec3 vWorld;void main(){vec4 world=modelMatrix*vec4(position,1.0);vWorld=normalize(world.xyz);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,fragmentShader:`varying vec3 vWorld;uniform vec3 topColor;uniform vec3 horizonColor;uniform vec3 sunColor;void main(){float h=smoothstep(-.08,.72,vWorld.y);vec3 col=mix(horizonColor,topColor,h);float sun=pow(max(dot(vWorld,normalize(vec3(-.42,.34,.84))),0.0),180.0);float haze=pow(1.0-max(vWorld.y,0.0),4.0);col+=sunColor*sun*2.2+sunColor*haze*.08;gl_FragColor=vec4(col,1.0);}`});
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(170,32,18),skyMaterial);scene.add(skyDome);
 skyDome.renderOrder=-2;
-const cityBackdropTexture=new THREE.TextureLoader().load('/assets/industrial-city-background.png');cityBackdropTexture.colorSpace=THREE.SRGBColorSpace;cityBackdropTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+const cityBackdropTexture=new THREE.TextureLoader().load('./assets/industrial-city-background.png');cityBackdropTexture.colorSpace=THREE.SRGBColorSpace;cityBackdropTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
 const cityBackdrop=new THREE.Mesh(new THREE.PlaneGeometry(96,54),new THREE.MeshBasicMaterial({map:cityBackdropTexture,toneMapped:false,fog:false}));cityBackdrop.position.set(7,18,-38);cityBackdrop.renderOrder=-1;cityBackdrop.frustumCulled=false;scene.add(cityBackdrop);
 function makeShadowTexture(){const c=document.createElement('canvas');c.width=c.height=128;const ctx=c.getContext('2d'),gradient=ctx.createRadialGradient(64,64,4,64,64,60);gradient.addColorStop(0,'rgba(0,0,0,.72)');gradient.addColorStop(.45,'rgba(0,0,0,.38)');gradient.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128);const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;return texture;}
 const contactShadowMaterial=new THREE.MeshBasicMaterial({map:makeShadowTexture(),transparent:true,opacity:.62,depthWrite:false,toneMapped:false});
